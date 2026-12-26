@@ -505,9 +505,76 @@ Wk 11   40, 41, 43, 44        (crash + fuzz)
 Wk 12   45, 47, 49            (Ubuntu surface)
 Wk 13-14 28, 46               (sched_ext, cranky)
 Wk 15-18 50 + 25, 42          (upstream series, FS, syzkaller)
+Wk 19+   H1..H10, one per week (CVE labs from cve-lab-template/, best first)
 
 Post-plan: keep 50 alive with v2 series, and rewrite the README of your 6 best repos
 so the first screen is: problem, result number, one command to reproduce.
+
+
+====================================================================
+TRACK H — MORE CVE LABS, 2026 CROP  (each one is an Aurora; template provided)
+====================================================================
+Aurora is the pattern: revert the fix, trigger from userspace, capture the splat,
+explain the invariant, weaponise or document why not, CI both ways. The harness is
+now `cve-lab-template/` — copy it, fill `lab/env.conf`, and each lab is a day or
+two instead of a week. Pick targets in that order, one at a time.
+
+All ten below are 2026 or late-2025, all reachable without hardware, all have a
+one- or two-line fix to revert, and all have a public record (CVE list + fix sha).
+
+Choose the base **below** the fixed release (usually `fixed - 5`) and the bug is
+present with no revert at all — the CVE record's `unaffected` list names the fixed
+versions. Revert only when you deliberately want a newer base.
+
+[H1] ipv6-fraggap-lab            CVE-2026-53362   ipv6   diff 4/5
+  Bug: alloclen/pagedlen ignore fraggap in __ip6_append_data(), OOB write on the
+  paged path. Trigger: UDP socket, MSG_MORE, large fraglen, IPv6.
+  Base v6.12.90 (fixed 6.12.95), fix 14200d435af9. Primitive: undercounted pipe page.
+
+[H2] reuseport-cbpf-lab          CVE-2026-52910   bpf/net diff 4/5
+  Bug: reuseport cBPF prog freed without an RCU grace period, UAF while another
+  thread sends. Trigger: SO_ATTACH_REUSEPORT_CBPF + replace while sending.
+  Base v6.12.90 (fixed 6.12.94), fix 08264d5bba0b. Primitive: bpf_func control from a freed prog.
+
+[H3] eventpoll-uaf-lab           CVE-2026-46242   fs/epoll diff 4/5
+  Bug: ep_remove() clears file->f_ep then keeps using file; racing __fput()
+  takes the fastpath. Trigger: threads + epoll_ctl(ADD/DEL) racing close().
+  Base v6.12.90 (fixed 6.12.95), fix a10fbbe74e1c. Primitive: struct file / eventpoll UAF.
+
+[H4] nft-catchall-lab            CVE-2026-23111   netfilter diff 3/5
+  Bug: inverted genmask check in nft_map_catchall_activate() on the abort path.
+  Trigger: nft in a netns, map with catchall + failing transaction.
+  Base v6.12.65 (fixed 6.12.70), fix 8c760ba4e36c. Primitive: wrong element activation, then OOB/UAF.
+
+[H5] sockmap-skunix-lab          CVE-2026-43016   bpf/sockmap diff 4/5
+  Bug: sk->sk_socket UAF in sk_psock_ready() after unix_state_lock is dropped.
+  Trigger: AF_UNIX stream + sockmap. Base v6.12.75 (fixed 6.12.81), fix ac9f092e9994.
+
+[H6] ebtables-arp-lab            CVE-2026-53266   netfilter/bridge diff 3/5
+  Bug: ebt_snat ARP rewrite behind skb_ensure_writable(skb, 0) writes the
+  Ethernet source into a shared frag. Trigger: bridge + ebtables SNAT in netns.
+  Base v6.12.90 (fixed 6.12.94), fix bf84ad7c7a9e. Primitive: in-place write into a spliced page.
+
+[H7] ip6-rpfilter-lab            CVE-2026-98379   netfilter/ipv6 diff 3/5
+  Bug: NULL rt6i_idev after MTU drop on a nexthop route; unprivileged rtnetlink
+  builds the state. Base v6.12.105 (fixed 6.12.112), fix f4de78756b0f.
+
+[H8] esp-sharedfrag-lab          CVE-2026-43284   xfrm ("Dirty Frag") diff 4/5
+  Bug: in-place ESP decrypt on SKBFL_SHARED_FRAG pages; needs the rxrpc hop to
+  become an LPE. Base v6.12.80 (fixed 6.12.87), fix a6cb440f274a. Two-part lab.
+
+[H9] bond-broadcast-uaf-lab      CVE-2026-31419   net/bonding diff 4/5
+  Bug: bond_xmit_broadcast() reuses skb for a "last slave" that moves under RCU
+  during enslave/release. Base v6.12.90 (fixed 6.12.95), fix 060d83bb6147.
+
+[H10] io-uring-waitid-lab        CVE-2025-40047   io_uring diff 3/5
+  Bug: wait queue entry not pruned on the cancellation race, UAF in
+  io_waitid_wait(). Base v6.12.45 (fixed 6.12.53), affected since 6.7, fix 696ba6032081.
+
+Rules for this track: one lab per branch, `MODE=poc` must FAIL on stock and PASS on
+the reverted kernel, and no lab ships without a root-cause doc. Reusing a
+kernelCTF exploit is fine — say so, and add the lab, assert and trace it does not
+have. Two labs done properly beat ten half-built.
 
 ====================================================================
 ANTI-PATTERNS

@@ -3,7 +3,9 @@
 Working plan to get hired as a Linux kernel engineer, with Ubuntu/Canonical as the
 primary target. 50 projects, tiered, each with a verification command and a CI gate.
 
-- ROADMAP.md — the 50 projects, week plan, anti-patterns, interview hooks
+- ROADMAP.md — 50 projects plus track H (10 more 2026 CVE labs), week plan,
+  anti-patterns, interview hooks
+- cve-lab-template/ — copy-me harness so each CVE lab is a day, not a week
 - SETUP.md — one-time toolchain, kernel trees, harness, Ubuntu images
 - newproj.sh — scaffolds one repo with SPDX, DKMS, KUnit stub, checkpatch pre-commit
   hook and a QEMU boot job
