@@ -6,6 +6,20 @@ they see a 4-commit binary dump from someone else's writeup.
 
 Target: 2-3 focused days. Do the steps in order; each one is a separate commit.
 
+## Status (updated 2026-12-26)
+
+Done: 1 (flatten), 2 (license + SPDX), 3 (lab: kernel.sh/rootfs.sh/run.sh), 4 (assert
+modes, kernel guard pending), 5 (KASAN trace captured + root cause doc), 7 (CI
+workflow), 8 (README rewrite).
+Open: 6 (layout diagrams), 9 (mount backup inside the PoC), 10 (writeups, EN + ZH),
+first CI run on GitHub, pin.
+Evidence already produced: `docs/kasan-trace.txt` (KASAN slab-out-of-bounds in
+reserve_sfa_size, write of size 64480) and `docs/exploit-run.txt` (uid 1000 -> euid 0).
+
+Lesson that came out of the build and belongs in the writeup: 5.17.15 is stable and
+already carries the fix, so the lab reverts it; the config also needed USER_NS and
+CHECKPOINT_RESTORE, both absent from defconfig.
+
 ## Ground truth you must be able to state out loud
 
 - Bug: integer/unsigned comparison flaw in `reserve_sfa_size()`,
