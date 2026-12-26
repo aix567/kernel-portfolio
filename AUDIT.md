@@ -23,6 +23,15 @@ Do: pins = Aurora, sysprobe, Necropsy + the first three kernel repos you ship.
 There is no API for pins — web UI only: profile -> Customize your pins.
 Unpin today, and fill the slots as projects 01/03/07 land.
 
+### B0. Grant the `user` scope first (blocks B2 and B3)
+`gh`'s default token has no `user` scope, so `PATCH user` and `PUT user/following/*`
+return **404** (GitHub answers 404, not 403, for a missing scope — do not chase the
+URL).
+
+    gh auth refresh -h github.com -s user
+
+Device flow: copy the one-time code, open the page, approve, come back.
+
 ### B2. Bio is not searchable (High)
 "Cracked engineer" is fine but matches no query. Recruiters and sourcers grep for
 kernel terms. 160 char limit, use them:
