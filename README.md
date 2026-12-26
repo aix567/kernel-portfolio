@@ -30,3 +30,9 @@ primary target. 50 projects, tiered, each with a verification command and a CI g
 ## Status
 
 Nothing done yet. Track it in a table here, honestly, one row per week.
+
+## Audit and flagship
+
+- AUDIT.md — severity-ordered profile audit with commands (B1-B10)
+- AURORA-SPEC.md — work order for the flagship repo, do this before week 1
+- PROFILE-README.md — profile README draft, ship it as repo `aix567`

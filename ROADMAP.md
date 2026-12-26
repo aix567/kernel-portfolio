@@ -488,7 +488,10 @@ TRACK G — UPSTREAM CRAFT
 ====================================================================
 WEEK PLAN
 ====================================================================
-Wk 1    01, 03, 06 + install tooling, first virtme boot
+Wk 0   profile fixes (AUDIT.md B1-B10) + AURORA-SPEC.md steps 1-6
+       Aurora is the flagship: the lab, KASAN trace and root cause come first,
+       because they also force projects 01 and 05 to exist.
+Wk 1    01, 03, 06 + install tooling, first virtme boot, AURORA-SPEC 7-11
 Wk 2    02, 04, 05, 07        (harness complete, first driver)
 Wk 3    08, 09, 10, 11        (concurrency + interface)
 Wk 4    12, 16                (DMA + IRQ, hardest of B)
