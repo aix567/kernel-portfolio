@@ -13,7 +13,10 @@ if [ ! -x "$BB" ]; then
 	file "$BB" | grep -q 'statically linked' || { echo "busybox not static" >&2; exit 1; }
 fi
 
-make -C "$HERE" poc exploit >/dev/null
+# build whichever sources exist; a lab may only have poc.c
+for t in poc exploit; do
+	[ -f "$HERE/$t.c" ] && make -C "$HERE" "$t" >/dev/null
+done
 
 rm -rf "$ROOT"
 mkdir -p "$ROOT"/{bin,sbin,proc,sys,dev,tmp,usr/bin,test,etc}
@@ -23,7 +26,8 @@ do ln -sf /bin/busybox "$ROOT/bin/$a"; done
 cp "$BB" "$ROOT/usr/bin/mount"          # gets clobbered with a setuid shell
 chmod 4755 "$ROOT/usr/bin/mount"        # the suid bit is inherited by the overwrite
 gcc -static -O2 -s "$HERE/lab/dropuid.c" -o "$ROOT/bin/dropuid"
-cp "$HERE/poc" "$HERE/exploit" "$ROOT/test/"
+cp "$HERE"/poc "$ROOT/test/"
+[ -f "$HERE/exploit" ] && cp "$HERE/exploit" "$ROOT/test/"
 echo 'root:x:0:0:root:/root:/bin/sh' > "$ROOT/etc/passwd"
 echo 'ziggy:x:1000:1000:ziggy:/home/ziggy:/bin/sh' >> "$ROOT/etc/passwd"
 printf 'root:*:19000:0:99999:7:::\nziggy:*:19000:0:99999:7:::\n' > "$ROOT/etc/shadow"
