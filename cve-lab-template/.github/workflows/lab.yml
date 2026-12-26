@@ -1,0 +1,74 @@
+name: lab
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: lab-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  poc-kasan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential bc flex bison libelf-dev \
+            libssl-dev qemu-system-x86 zstd cpio
+      - name: kernel build cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/kernels/
+            ~/kernels/build-plain
+          key: kbuild-${{ hashFiles('lab/env.conf') }}
+      - name: build vulnerable kernel (KASAN)
+        run: JOBS=$(nproc) ./lab/kernel.sh
+      - name: build initramfs
+        run: ./lab/rootfs.sh
+      - name: run poc, expect KASAN
+        run: MODE=poc TIMEOUT=300 ./lab/run.sh
+      - name: upload log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: poc-log
+          path: lab/last-run.log
+
+  exploit-root:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential bc flex bison libelf-dev \
+            libssl-dev qemu-system-x86 zstd cpio
+      - name: kernel build cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/kernels/
+            ~/kernels/build-plain
+          key: kbuild-${{ hashFiles('lab/env.conf') }}
+      - name: build vulnerable kernel (no KASAN)
+        run: |
+          JOBS=$(nproc) ./lab/kernel.sh
+          ./lab/plain.sh
+      - name: build initramfs
+        run: ./lab/rootfs.sh
+      - name: run exploit, expect uid 0
+        run: MODE=exploit TIMEOUT=420 ./lab/run.sh
+      - name: upload log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: exploit-log
+          path: lab/last-run.log
